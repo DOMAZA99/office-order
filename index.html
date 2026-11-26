@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2447A6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="สั่งซื้ออุปกรณ์">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<title>สั่งซื้ออุปกรณ์สำนักงาน</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #F3F5F8; --surface: #FFFFFF; --ink: #14202E; --muted: #5B6877; --line: #D9DFE7;
+  --accent: #2447A6; --accent-ink: #FFFFFF; --accent-soft: #DCE5F8; --good: #17714A; --bad: #B3261E;
+  --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0E141C; --surface: #161E29; --ink: #E7ECF2; --muted: #93A0B0; --line: #2A3544;
+    --accent: #7FA2F2; --accent-ink: #0E141C; --accent-soft: #24345A; --good: #5CCB93; --bad: #F2877F;
+    color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: 40px;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+button, input, select, textarea { font: inherit; color: inherit; }
+input, select, textarea { font-size: 16px; }
+button, .btn { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.wrap { max-width: 1180px; margin: 0 auto; }
+
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line);
+  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px))) calc(-1 * max(16px, env(safe-area-inset-right, 0px)));
+  padding-inline: max(16px, env(safe-area-inset-left, 0px)) max(16px, env(safe-area-inset-right, 0px)); }
+.top .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 4px 24px; padding-top: 10px; }
+.brand h1 { margin: 0; font-size: 1.15rem; font-weight: 700; }
+.brand p { margin: 0; color: var(--muted); font-size: .8rem; }
+.tabs { display: flex; gap: 2px; overflow-x: auto; max-width: 100%; }
+.tab { background: none; border: 0; border-bottom: 3px solid transparent; padding: 12px 12px 9px; color: var(--muted); font-weight: 500; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+.pill { display: inline-block; min-width: 1.5em; padding: 0 .45em; margin-left: 6px; border-radius: 99px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; line-height: 1.5; text-align: center; }
+
+main { padding-top: 20px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; min-width: 0; }
+.panel > h2 { margin: 0; padding: 14px 16px; font-size: 1rem; font-weight: 600; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.panel > h2 small { color: var(--muted); font-weight: 400; font-size: .8rem; }
+body:not([data-view="shop"]) #shop, body:not([data-view="summary"]) #summary, body:not([data-view="history"]) #history { display: none; }
+#sidepane { display: none; }
+
+.tools input, .cust input, .form input, .form textarea, .form select { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; min-width: 0; width: 100%; }
+.form select { appearance: auto; }
+label.l { display: grid; gap: 3px; font-size: .8rem; color: var(--muted); min-width: 0; }
+.btn { display: inline-block; border: 1px solid var(--accent); background: var(--accent); color: var(--accent-ink); border-radius: 6px; padding: 10px 14px; font-weight: 500; text-decoration: none; text-align: center; line-height: 1.4; }
+.btn.alt { background: var(--surface); color: var(--accent); }
+.btn.ghost { border-color: var(--line); background: none; color: var(--ink); }
+.btn.sm { padding: 5px 12px; font-size: .88rem; }
+.btn:disabled { opacity: .55; cursor: wait; }
+.step { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.step button { background: var(--bg); border: 0; width: 40px; height: 40px; font-size: 1.2rem; line-height: 1; }
+.step input { width: 48px; text-align: center; border: 0; background: var(--surface); padding: 4px 0; font-family: var(--font-num); -moz-appearance: textfield; }
+.step input::-webkit-outer-spin-button, .step input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.u { color: var(--muted); font-size: .85rem; margin-left: 8px; }
+.rm { background: none; border: 0; color: var(--bad); font-size: .88rem; padding: 8px 0 8px 12px; }
+.empty { padding: 28px 16px; color: var(--muted); text-align: center; display: grid; gap: 12px; justify-items: center; }
+
+.tools { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 5px 14px; font-size: .88rem; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.cards { list-style: none; margin: 0; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+.card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.card.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.pic { background: var(--accent-soft); border-radius: 6px; display: grid; place-items: center; padding: 10px; margin-bottom: 8px; }
+.pic .ic { width: 64px; height: 64px; }
+.cn { font-weight: 500; font-size: .92rem; line-height: 1.35; overflow-wrap: anywhere; }
+.cs { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
+.ca { margin-top: auto; padding-top: 10px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 0; }
+.ca .btn { width: 100%; padding: 8px; font-size: .9rem; }
+.ca .u { margin-left: 6px; }
+.cust { border-top: 1px solid var(--line); padding: 12px 16px; }
+.cust summary { cursor: pointer; font-weight: 500; color: var(--accent); padding: 4px 0; }
+.cust .f { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; align-items: end; }
+
+.lines { list-style: none; margin: 0; padding: 0; }
+.line { padding: 10px 16px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 12px; align-items: center; }
+.line .th { background: var(--accent-soft); border-radius: 6px; display: grid; place-items: center; width: 44px; height: 44px; }
+.line .th .ic { width: 32px; height: 32px; }
+.line .nm { font-weight: 500; overflow-wrap: anywhere; line-height: 1.35; }
+.line .sp { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+.line .qt { grid-column: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 0; }
+.line .qt .rm { margin-left: auto; }
+.total { padding: 12px 16px; font-weight: 600; display: flex; justify-content: space-between; gap: 12px; }
+.sidego { padding: 0 16px 16px; display: grid; }
+
+.sgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+.form { padding: 14px 16px 16px; display: grid; gap: 12px; }
+.form .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+.form textarea { resize: vertical; min-height: 56px; }
+.form h3 { margin: 6px 0 0; font-size: .9rem; font-weight: 600; }
+.preview { margin: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-body); font-size: .85rem; max-height: 220px; overflow-y: auto; }
+.pvh { font-size: .8rem; color: var(--muted); margin: 0 0 4px; overflow-wrap: anywhere; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.acts .btn { flex: 1 1 150px; }
+.msg { color: var(--bad); font-size: .88rem; min-height: 1.3em; margin: 0; }
+.ok { color: var(--good); }
+.note { color: var(--muted); font-size: .8rem; margin: 0; }
+
+.hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 16px; padding: 12px 16px; border-bottom: 1px solid var(--line); align-items: center; }
+.hrow:last-child { border-bottom: 0; }
+.hrow .no { font-family: var(--font-num); font-weight: 500; }
+.hrow .meta { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.tag { font-size: .75rem; padding: 1px 8px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); margin-left: 8px; font-family: var(--font-body); }
+.tag.sent { color: var(--good); }
+.hacts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+
+.modal { position: fixed; inset: 0; z-index: 40; background: rgba(8, 14, 22, .6); display: flex; align-items: flex-start; justify-content: center; overflow-y: auto;
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.sheet { background: var(--surface); border-radius: 8px; width: min(680px, 100%); margin-block: auto; }
+.sheet .mbar { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.doc { padding: 20px; }
+.doc h3 { margin: 0; font-size: 1.25rem; }
+.doc .head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.doc dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 4px 14px; margin: 0 0 16px; }
+.doc dt { color: var(--muted); }
+.doc dd { margin: 0; overflow-wrap: anywhere; }
+.tbl { overflow-x: auto; }
+.doc table { border-collapse: collapse; width: 100%; min-width: 320px; }
+.doc th, .doc td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.doc th { font-size: .8rem; color: var(--muted); font-weight: 500; }
+.doc .r { text-align: right; white-space: nowrap; }
+
+.ic .i-f, .ic .i-w { fill: var(--surface); stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic .i-s { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ic .i-a { fill: var(--accent); stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+
+.bar { display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 25; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 10px max(16px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); justify-content: space-between; align-items: center; gap: 12px; }
+body[data-view="shop"] .bar:not([hidden]) { display: flex; }
+body[data-view="shop"][data-has="1"] { padding-bottom: 96px; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: max(84px, calc(env(safe-area-inset-bottom, 0px) + 20px)); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 6px; z-index: 50; font-size: .9rem; max-width: calc(100% - 32px); }
+
+@media (min-width: 960px) {
+  .grid { grid-template-columns: minmax(0, 1fr) 340px; }
+  #sidepane { display: block; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 70px); max-height: calc(100vh - 90px); overflow-y: auto; }
+  .sgrid { grid-template-columns: minmax(0, 1fr) minmax(340px, 440px); }
+  .bar { display: none !important; }
+  body[data-view="shop"][data-has="1"] { padding-bottom: 40px; }
+  .toast { bottom: 24px; }
+}
+@media (prefers-reduced-motion: no-preference) { .toast { animation: up .18s ease-out; } @keyframes up { from { opacity: 0; transform: translate(-50%, 8px); } } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><h1>สั่งซื้ออุปกรณ์สำนักงาน</h1><p>เลือกของที่ต้องการ ระบุจำนวน แล้วส่งให้ผู้รับผิดชอบ</p></div>
+    <nav class="tabs" aria-label="เมนูหลัก">
+      <button class="tab" data-tab="shop" type="button">เลือกสินค้า</button>
+      <button class="tab" data-tab="summary" type="button">สรุปและส่งอีเมล<span class="pill num" id="cnt">0</span></button>
+      <button class="tab" data-tab="history" type="button">ประวัติ<span class="pill num" id="hcnt" hidden>0</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="shop" class="grid">
+    <section class="panel" aria-labelledby="h-cat">
+      <h2 id="h-cat">รายการสินค้า <small id="found"></small></h2>
+      <div class="tools"><input type="search" id="q" placeholder="พิมพ์ค้นหา เช่น กระดาษ A4, ปากกา, แม็ก" aria-label="ค้นหาสินค้า"></div>
+      <div class="chips" id="chips" role="group" aria-label="หมวดสินค้า"></div>
+      <ul class="cards" id="cards"></ul>
+      <details class="cust">
+        <summary>หาไม่เจอ? เพิ่มรายการเอง</summary>
+        <form class="f" id="custom">
+          <label class="l">ชื่อสินค้า<input id="c-name" required maxlength="80"></label>
+          <label class="l">หน่วย<input id="c-unit" required maxlength="20" placeholder="ชิ้น, กล่อง"></label>
+          <label class="l">จำนวน<input id="c-qty" type="number" min="1" step="1" value="1" required inputmode="numeric"></label>
+          <button class="btn alt" type="submit">เพิ่มในรายการ</button>
+        </form>
+      </details>
+    </section>
+    <aside class="panel" id="sidepane" aria-labelledby="h-side">
+      <h2 id="h-side">รายการที่เลือก <small class="num" id="side-n"></small></h2>
+      <ul class="lines" id="side-lines"></ul>
+      <div id="side-foot"></div>
+    </aside>
+  </div>
+
+  <div id="summary" class="sgrid">
+    <section class="panel" aria-labelledby="h-sum">
+      <h2 id="h-sum">สรุปรายการที่ต้องการซื้อ <small class="num" id="sum-n"></small></h2>
+      <ul class="lines" id="sum-lines"></ul>
+      <div id="sum-foot"></div>
+    </section>
+    <section class="panel" aria-labelledby="h-send">
+      <h2 id="h-send">ส่งให้ผู้รับผิดชอบ <small class="num" id="nextno"></small></h2>
+      <form class="form" id="po-form" novalidate>
+        <label class="l" id="grp-server" hidden>ผู้รับผิดชอบจัดซื้อ<select id="f-recip"></select></label>
+        <div class="two" id="grp-manual">
+          <label class="l">ชื่อผู้รับผิดชอบจัดซื้อ<input id="f-owner" placeholder="เช่น คุณสมชาย"></label>
+          <label class="l">อีเมลผู้รับ<input id="f-email" type="email" inputmode="email" autocomplete="off" placeholder="name@company.co.th"></label>
+        </div>
+        <label class="l" id="grp-code" hidden>รหัสใช้งาน (ขอจากผู้ดูแลระบบ)<input id="f-code" type="password" autocomplete="off"></label>
+        <div class="two">
+          <label class="l">ผู้ขอซื้อ<input id="f-name" autocomplete="name" placeholder="ชื่อ-นามสกุล"></label>
+          <label class="l">แผนก<input id="f-dept" placeholder="เช่น บัญชี, การตลาด"></label>
+        </div>
+        <label class="l" id="grp-reply" hidden>อีเมลของคุณ (ไม่บังคับ ให้ผู้รับกดตอบกลับถึงคุณ)<input id="f-reply" type="email" inputmode="email" autocomplete="email"></label>
+        <label class="l">ต้องการรับของภายในวันที่<input id="f-date" type="date"></label>
+        <label class="l">หมายเหตุ<textarea id="f-note" placeholder="เช่น ขอสีน้ำเงิน, ส่งที่ชั้น 3"></textarea></label>
+        <h3>ตัวอย่างอีเมลที่จะส่ง</h3>
+        <div><p class="pvh" id="pv-head"></p><pre class="preview" id="pv-body"></pre></div>
+        <p class="msg" id="msg" role="alert"></p>
+        <div class="acts">
+          <button class="btn" type="button" id="send" hidden>ส่งอีเมลถึงผู้รับผิดชอบ</button>
+          <a class="btn" id="mail" href="#">ส่งอีเมล</a>
+          <button class="btn alt" type="button" id="copy-mail">คัดลอกข้อความอีเมล</button>
+        </div>
+        <p class="note" id="hint"></p>
+        <button class="btn ghost" type="button" id="save-new">บันทึกคำขอไว้ในประวัติ (ไม่ส่งอีเมล) และเริ่มรายการใหม่</button>
+      </form>
+    </section>
+  </div>
+
+  <section id="history" class="panel" aria-labelledby="h-his">
+    <h2 id="h-his">ประวัติคำขอซื้อ <small>เก็บไว้ในเครื่องนี้เท่านั้น</small></h2>
+    <div id="hlist"></div>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <span>เลือกแล้ว <strong class="num" id="bar-n">0</strong> รายการ</span>
+  <button class="btn" type="button" data-tab="summary">ดูสรุปและส่ง</button>
+</div>
+
+<div class="modal" id="modal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="mbar">
+      <strong id="m-title">คำขอซื้อ</strong>
+      <span style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn sm" id="m-mail" href="#">เปิดอีเมล</a><button class="btn alt sm" id="m-copy" type="button">คัดลอกข้อความ</button><button class="btn ghost sm" id="m-close" type="button">ปิด</button></span>
+    </div>
+    <div class="doc" id="m-doc"></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status"></div>
+
+<script>
+(function () {
+  var I = {
+    ream: '<rect class="i-f" x="10" y="12" width="28" height="26" rx="2"/><path class="i-s" d="M10 18h28M10 32h28M16 25h16"/>',
+    notes: '<path class="i-f" d="M10 10h28v20l-8 8H10z"/><path class="i-s" d="M30 38v-8h8M16 18h16M16 24h12"/>',
+    sticker: '<rect class="i-w" x="11" y="8" width="26" height="32" rx="2"/><circle class="i-f" cx="19" cy="17" r="4"/><circle class="i-f" cx="29" cy="17" r="4"/><circle class="i-f" cx="19" cy="29" r="4"/><circle class="i-f" cx="29" cy="29" r="4"/>',
+    pen: '<g transform="rotate(40 24 24)"><rect class="i-f" x="20" y="5" width="8" height="30" rx="2"/><path class="i-s" d="M21 35l3 8 3-8M20 13h8"/></g>',
+    pencil: '<path class="i-f" d="M10 38l2-8L34 8l6 6-22 22z"/><path class="i-s" d="M30 12l6 6M12 30l6 6"/>',
+    marker: '<g transform="rotate(40 24 24)"><rect class="i-f" x="18" y="9" width="12" height="26" rx="2"/><rect class="i-a" x="18" y="9" width="12" height="7"/><path class="i-s" d="M21 35l1 5h4l1-5"/></g>',
+    highlighter: '<g transform="rotate(40 24 24)"><rect class="i-f" x="18" y="7" width="12" height="26" rx="2"/><path class="i-a" d="M20 33l-2 8h12l-2-8z"/></g>',
+    scissors: '<circle class="i-f" cx="14" cy="34" r="6"/><circle class="i-f" cx="34" cy="34" r="6"/><path class="i-s" d="M18 29L36 8M30 29L12 8"/>',
+    cutter: '<rect class="i-f" x="6" y="18" width="30" height="12" rx="3"/><path class="i-s" d="M36 20l8-4v16l-8-2M12 24h14"/>',
+    binder: '<rect class="i-f" x="12" y="6" width="24" height="36" rx="2"/><circle class="i-w" cx="24" cy="15" r="4"/><rect class="i-w" x="17" y="24" width="14" height="10" rx="1"/>',
+    folder: '<path class="i-f" d="M8 12h12l4 4h16v22H8z"/><path class="i-s" d="M8 22h32"/>',
+    box: '<path class="i-f" d="M8 16l16-8 16 8v20l-16 8-16-8z"/><path class="i-s" d="M8 16l16 8 16-8M24 24v20"/>',
+    clipboard: '<rect class="i-f" x="10" y="8" width="28" height="34" rx="2"/><rect class="i-w" x="18" y="5" width="12" height="7" rx="2"/><path class="i-s" d="M16 22h16M16 29h16M16 36h10"/>',
+    stapler: '<path class="i-f" d="M6 30h36v6H6z"/><path class="i-f" d="M8 30l4-12 28 8v4"/><path class="i-s" d="M30 21l2 5"/>',
+    staples: '<rect class="i-f" x="8" y="14" width="32" height="20" rx="2"/><path class="i-s" d="M14 22v6M20 22v6M26 22v6M32 22v6"/>',
+    punch: '<rect class="i-f" x="8" y="28" width="32" height="10" rx="2"/><path class="i-s" d="M12 28V14h24l-4 14"/><circle class="i-w" cx="18" cy="33" r="1.5"/><circle class="i-w" cx="30" cy="33" r="1.5"/>',
+    tape: '<circle class="i-f" cx="22" cy="24" r="14"/><circle class="i-w" cx="22" cy="24" r="6"/><path class="i-s" d="M34 33l8 6H32"/>',
+    glue: '<rect class="i-f" x="14" y="18" width="20" height="24" rx="3"/><rect class="i-a" x="17" y="8" width="14" height="10" rx="2"/>',
+    clip: '<path class="i-f" d="M8 20h32l-4 18H12z"/><path class="i-s" d="M16 20c0-8 4-12 8-12s8 4 8 12"/>',
+    calc: '<rect class="i-f" x="12" y="6" width="24" height="36" rx="3"/><rect class="i-w" x="16" y="10" width="16" height="8"/><path class="i-s" d="M17 25h2M24 25h2M31 25h0M17 31h2M24 31h2M31 31h0M17 37h2M24 37h2"/>',
+    battery: '<rect class="i-f" x="8" y="16" width="30" height="16" rx="3"/><path class="i-s" d="M38 21h3v6h-3"/><path class="i-a" d="M14 21h8v6h-8z"/>',
+    ink: '<path class="i-f" d="M20 8h8v8l6 6v18H14V22l6-6z"/><path class="i-a" d="M14 30h20v10H14z"/>',
+    toner: '<rect class="i-f" x="6" y="16" width="36" height="18" rx="9"/><path class="i-s" d="M14 16v18M34 16v18"/>',
+    water: '<path class="i-f" d="M20 6h8v6l5 6v24H15V18l5-6z"/><path class="i-s" d="M15 26h18M15 34h18"/>',
+    tissue: '<rect class="i-f" x="8" y="22" width="32" height="18" rx="2"/><path class="i-s" d="M16 22c0-8 4-12 8-8s8-2 8 8"/>',
+    sanitizer: '<path class="i-f" d="M18 20h12v22H18z"/><path class="i-s" d="M24 20V10h8M28 6h8"/><path class="i-a" d="M21 28h6v6h-6z"/>',
+    notebook: '<rect class="i-f" x="12" y="6" width="26" height="36" rx="2"/><path class="i-s" d="M8 12h8M8 20h8M8 28h8M8 36h8M22 16h10M22 22h10"/>',
+    envelope: '<rect class="i-f" x="6" y="12" width="36" height="24" rx="2"/><path class="i-s" d="M6 14l18 13 18-13"/>'
+  };
+  function icon(k) { return '<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">' + (I[k] || I.box) + "</svg>"; }
+
+  var PRODUCTS = [
+    ["p01","กระดาษ","กระดาษถ่ายเอกสาร A4 80 แกรม","Double A, 500 แผ่น","รีม","ream","paper เอสี่"],
+    ["p02","กระดาษ","กระดาษถ่ายเอกสาร A4 70 แกรม","IDEA Work, 500 แผ่น","รีม","ream","paper เอสี่"],
+    ["p03","กระดาษ","กระดาษถ่ายเอกสาร A3 80 แกรม","500 แผ่น","รีม","ream","paper เอสาม"],
+    ["p04","กระดาษ","กระดาษสติกเกอร์ A4 สีขาว","100 แผ่น","แพ็ค","sticker","label ลาเบล"],
+    ["p05","กระดาษ","กระดาษโน้ตกาว 3x3 นิ้ว","12 เล่ม คละสี","แพ็ค","notes","post-it โพสต์อิท"],
+    ["p30","กระดาษ","สมุดบันทึกปกแข็ง A5","100 แผ่น","เล่ม","notebook","notebook สมุด"],
+    ["p06","เครื่องเขียน","ปากกาลูกลื่น 0.5 มม. สีน้ำเงิน","50 ด้าม","กล่อง","pen","ballpoint"],
+    ["p07","เครื่องเขียน","ปากกาเจล 0.5 มม. สีดำ","12 ด้าม","กล่อง","pen","gel"],
+    ["p08","เครื่องเขียน","ดินสอไม้ 2B","12 แท่ง","กล่อง","pencil","pencil"],
+    ["p09","เครื่องเขียน","ปากกาเคมี 2 หัว สีดำ","12 ด้าม","กล่อง","marker","permanent marker"],
+    ["p10","เครื่องเขียน","ปากกาไฮไลท์","6 สี","แพ็ค","highlighter","highlight เน้นข้อความ"],
+    ["p11","เครื่องเขียน","กรรไกร 8 นิ้ว","ด้ามพลาสติก","อัน","scissors","scissors"],
+    ["p12","เครื่องเขียน","คัตเตอร์ใหญ่","ใบมีดเหล็ก","อัน","cutter","มีดคัตเตอร์ cutter"],
+    ["p13","แฟ้ม/จัดเก็บ","แฟ้มสันกว้าง 3 นิ้ว A4","ปกแข็ง","เล่ม","binder","แฟ้มห่วง binder"],
+    ["p14","แฟ้ม/จัดเก็บ","แฟ้มซองพลาสติก A4","12 ซอง","แพ็ค","folder","แฟ้มพลาสติก folder"],
+    ["p15","แฟ้ม/จัดเก็บ","กล่องเก็บเอกสารกระดาษแข็ง","ขนาด 25x35x12 ซม.","ใบ","box","กล่องไฟล์"],
+    ["p16","แฟ้ม/จัดเก็บ","แฟ้มเสนอเซ็น A4","ปกหนัง PU","เล่ม","clipboard","เสนอเซ็น"],
+    ["p31","แฟ้ม/จัดเก็บ","ซองเอกสารสีน้ำตาล A4","50 ซอง","แพ็ค","envelope","ซองจดหมาย envelope"],
+    ["p17","อุปกรณ์สำนักงาน","เครื่องเย็บกระดาษเบอร์ 10","เย็บได้ 20 แผ่น","อัน","stapler","แม็ก ที่เย็บกระดาษ stapler"],
+    ["p18","อุปกรณ์สำนักงาน","ลวดเย็บกระดาษเบอร์ 10","20 กล่องเล็ก","แพ็ค","staples","ลูกแม็ก staple"],
+    ["p19","อุปกรณ์สำนักงาน","เครื่องเจาะกระดาษ 2 รู","เจาะได้ 30 แผ่น","อัน","punch","ที่เจาะ"],
+    ["p20","อุปกรณ์สำนักงาน","เทปใส 3/4 นิ้ว","ยาว 36 หลา","ม้วน","tape","scotch สก็อตช์ เทปกาว"],
+    ["p21","อุปกรณ์สำนักงาน","กาวแท่ง 21 กรัม","","แท่ง","glue","glue"],
+    ["p22","อุปกรณ์สำนักงาน","คลิปหนีบกระดาษสีดำ 32 มม.","12 ตัว","กล่อง","clip","ตัวหนีบ binder clip"],
+    ["p23","อุปกรณ์สำนักงาน","เครื่องคิดเลข 12 หลัก","ใช้ถ่านและโซลาร์","เครื่อง","calc","calculator"],
+    ["p24","อุปกรณ์สำนักงาน","ถ่านอัลคาไลน์ AA","4 ก้อน","แพ็ค","battery","battery แบตเตอรี่"],
+    ["p25","หมึกพิมพ์","หมึกเติมเครื่องพิมพ์อิงค์เจ็ท สีดำ","ตรวจรุ่นเครื่องพิมพ์ก่อนสั่ง","ขวด","ink","ink"],
+    ["p26","หมึกพิมพ์","ตลับโทนเนอร์เลเซอร์ สีดำ","ระบุรุ่นในหมายเหตุ","ตลับ","toner","toner โทนเนอร์"],
+    ["p27","ของใช้ทั่วไป","น้ำดื่ม 600 มล.","12 ขวด","แพ็ค","water","water"],
+    ["p28","ของใช้ทั่วไป","กระดาษทิชชู่","6 ม้วน","แพ็ค","tissue","tissue"],
+    ["p29","ของใช้ทั่วไป","เจลแอลกอฮอล์ 450 มล.","","ขวด","sanitizer","sanitizer"]
+  ].map(function (a) { return { id: a[0], cat: a[1], name: a[2], spec: a[3], unit: a[4], icon: a[5], alias: a[6] }; });
+  var CATS = ["ทั้งหมด"].concat(PRODUCTS.map(function (p) { return p.cat; }).filter(function (c, i, a) { return a.indexOf(c) === i; }));
+
+  var KEY = "office-pr-v3";
+  var state = { cat: "ทั้งหมด", q: "", view: "shop", cart: [], history: [], seq: 0, form: {}, cfg: null, sending: false };
+
+  function $(s) { return document.querySelector(s); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function pad(n, w) { return String(n).padStart(w, "0"); }
+  function isoDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1, 2) + "-" + pad(d.getDate(), 2); }
+  function thDate(s) {
+    var d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) : new Date(s);
+    return d.toLocaleDateString("th-TH", { day: "numeric", month: "long", year: "numeric" });
+  }
+  function prNo(seq) { return "PR-" + (new Date().getFullYear() + 543) + "-" + pad(seq, 4); }
+  function lineFrom(p, qty) { return { key: p.id, name: p.name, spec: p.spec, unit: p.unit, icon: p.icon, qty: qty }; }
+  function findLine(k) { return state.cart.filter(function (l) { return l.key === k; })[0]; }
+  function totalQty(lines) { return lines.reduce(function (a, l) { return a + l.qty; }, 0); }
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  function serverMode() { return !!state.cfg; }
+
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ cart: state.cart, history: state.history, seq: state.seq, form: state.form })); } catch (e) {} }
+  function load() {
+    var raw = null;
+    try { raw = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (raw && Array.isArray(raw.cart)) { state.cart = raw.cart; state.history = raw.history || []; state.seq = raw.seq || 0; state.form = raw.form || {}; }
+    else { state.cart = [["p01", 10], ["p06", 2], ["p13", 6]].map(function (x) { return lineFrom(PRODUCTS.filter(function (p) { return p.id === x[0]; })[0], x[1]); }); }
+    if (!state.form.date) { var d = new Date(); d.setDate(d.getDate() + 3); state.form.date = isoDate(d); }
+  }
+  function toast(t) { var el = $("#toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { el.hidden = true; }, 2600); }
+  function copyText(txt, okMsg) {
+    var fallback = function () {
+      var ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;left:0;top:0;opacity:0";
+      document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (x) {}
+      document.body.removeChild(ta); toast(ok ? okMsg : "คัดลอกไม่สำเร็จ ลองเลือกข้อความจากตัวอย่างอีเมลแล้วคัดลอกเอง");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(function () { toast(okMsg); }, fallback); else fallback();
+  }
+
+  function buildEmail(r) {
+    var out = ["เรียน " + (r.owner || "ผู้รับผิดชอบจัดซื้อ"), "", "ขอสั่งซื้ออุปกรณ์สำนักงานตามรายการดังนี้ (เลขที่ " + r.no + ")", ""];
+    r.lines.forEach(function (l, i) { out.push((i + 1) + ". " + l.name + (l.spec ? " (" + l.spec + ")" : "") + " จำนวน " + l.qty + " " + l.unit); });
+    out.push("", "รวม " + r.lines.length + " รายการ");
+    if (r.date) out.push("ต้องการรับของภายในวันที่ " + thDate(r.date));
+    if (r.note) out.push("หมายเหตุ: " + r.note);
+    out.push("", "ขอบคุณ", (r.requester || "(ชื่อผู้ขอซื้อ)") + (r.dept ? " แผนก" + r.dept : ""));
+    return { subject: "ขอสั่งซื้ออุปกรณ์สำนักงาน " + r.lines.length + " รายการ" + (r.dept ? " - " + r.dept : "") + " (" + r.no + ")", body: out.join("\n") };
+  }
+  function mailHref(to, m) { return "mailto:" + encodeURIComponent(to).replace(/%40/g, "@") + "?subject=" + encodeURIComponent(m.subject) + "&body=" + encodeURIComponent(m.body); }
+  function recipName() {
+    var id = state.form.recip, r = state.cfg && state.cfg.recipients.filter(function (x) { return x.id === id; })[0];
+    return r ? r.name : "";
+  }
+  function draft() {
+    var f = state.form, srv = serverMode();
+    return { no: srv ? "ระบบกำหนดตอนส่ง" : prNo(state.seq + 1), lines: state.cart, owner: srv ? recipName() : (f.owner || "").trim(), email: (f.email || "").trim(),
+      requester: (f.name || "").trim(), dept: (f.dept || "").trim(), date: f.date || "", note: (f.note || "").trim() };
+  }
+
+  function stepper(l) {
+    return '<span class="step"><button type="button" data-dec="' + esc(l.key) + '" aria-label="ลดจำนวน">−</button>' +
+      '<input type="number" min="1" step="1" inputmode="numeric" value="' + l.qty + '" data-qty="' + esc(l.key) + '" aria-label="จำนวน ' + esc(l.name) + '">' +
+      '<button type="button" data-inc="' + esc(l.key) + '" aria-label="เพิ่มจำนวน">+</button></span><span class="u">' + esc(l.unit) + "</span>";
+  }
+  function renderChips() {
+    $("#chips").innerHTML = CATS.map(function (c) { return '<button type="button" class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (c === state.cat) + '">' + esc(c) + "</button>"; }).join("");
+  }
+  function renderCards() {
+    var q = state.q.trim().toLowerCase();
+    var list = PRODUCTS.filter(function (p) {
+      return (state.cat === "ทั้งหมด" || p.cat === state.cat) && (!q || (p.name + " " + p.spec + " " + p.cat + " " + p.alias).toLowerCase().indexOf(q) >= 0);
+    });
+    $("#found").textContent = list.length + " รายการ";
+    if (!list.length) { $("#cards").innerHTML = '<li class="empty" style="grid-column:1/-1">ไม่พบสินค้าที่ค้นหา ลองคำอื่น หรือเพิ่มรายการเองด้านล่าง</li>'; return; }
+    $("#cards").innerHTML = list.map(function (p) {
+      var l = findLine(p.id);
+      return '<li class="card' + (l ? " on" : "") + '"><div class="pic">' + icon(p.icon) + '</div><div class="cn">' + esc(p.name) + '</div><div class="cs">' + esc(p.spec || p.cat) + "</div>" +
+        '<div class="ca">' + (l ? stepper(l) : '<button type="button" class="btn alt" data-add="' + p.id + '">เพิ่มในรายการ</button>') + "</div></li>";
+    }).join("");
+  }
+  function lineHtml(l) {
+    return '<li class="line"><div class="th">' + icon(l.icon) + '</div><div><div class="nm">' + esc(l.name) + '</div><div class="sp">' + esc(l.spec || "") + "</div></div>" +
+      '<div class="qt">' + stepper(l) + '<button type="button" class="rm" data-rm="' + esc(l.key) + '">ลบ</button></div></li>';
+  }
+  function renderSide() {
+    var n = state.cart.length;
+    $("#side-n").textContent = n ? n + " รายการ" : "";
+    $("#side-lines").innerHTML = n ? state.cart.map(lineHtml).join("") : '<li class="empty">ยังไม่ได้เลือกสินค้า กด "เพิ่มในรายการ" ที่สินค้าที่ต้องการ</li>';
+    $("#side-foot").innerHTML = n ? '<div class="total"><span>รวม</span><span class="num">' + n + ' รายการ</span></div><div class="sidego"><button type="button" class="btn" data-tab="summary">ดูสรุปและส่งอีเมล</button></div>' : "";
+  }
+  function renderSummary() {
+    var n = state.cart.length;
+    $("#sum-n").textContent = n ? n + " รายการ" : "";
+    $("#sum-lines").innerHTML = n ? state.cart.map(lineHtml).join("") : '<li class="empty"><span>ยังไม่มีรายการ เลือกสินค้าก่อนแล้วกลับมาที่หน้านี้</span><button type="button" class="btn" data-tab="shop">ไปเลือกสินค้า</button></li>';
+    $("#sum-foot").innerHTML = n ? '<div class="total"><span>รวมทั้งหมด</span><span class="num">' + n + " รายการ / " + totalQty(state.cart) + ' หน่วย</span></div>' : "";
+    renderEmail();
+  }
+  function renderEmail() {
+    var r = draft(), m = buildEmail(r), srv = serverMode();
+    $("#nextno").textContent = srv ? "" : prNo(state.seq + 1);
+    $("#pv-head").textContent = "ถึง: " + (srv ? (r.owner || "(ยังไม่ได้เลือกผู้รับผิดชอบ)") : (r.email || "(ยังไม่ได้ใส่อีเมลผู้รับ)")) + "  |  หัวข้อ: " + m.subject;
+    $("#pv-body").textContent = m.body;
+    var ok = EMAIL_RE.test(r.email) && r.lines.length;
+    $("#mail").href = ok ? mailHref(r.email, m) : "#";
+    $("#mail").style.opacity = ok ? "" : ".55";
+  }
+  function applyMode() {
+    var srv = serverMode(), c = state.cfg;
+    $("#grp-server").hidden = !srv; $("#grp-manual").hidden = srv;
+    $("#grp-code").hidden = !(srv && c.needsCode); $("#grp-reply").hidden = !srv;
+    $("#send").hidden = !srv; $("#mail").hidden = srv;
+    $("#hint").textContent = srv ? "กด \"ส่งอีเมลถึงผู้รับผิดชอบ\" ระบบจะส่งให้ทันที และบันทึกไว้ในประวัติ"
+      : "ยังไม่ได้เชื่อมระบบส่งอีเมล ปุ่ม \"ส่งอีเมล\" จะเปิดแอปอีเมลในเครื่องพร้อมข้อความนี้ แล้วต้องกดส่งในแอปอีกครั้ง ถ้าแอปไม่เปิด ให้ใช้ปุ่มคัดลอก";
+    if (srv) {
+      var sel = $("#f-recip");
+      sel.innerHTML = '<option value="">เลือกผู้รับผิดชอบ</option>' + c.recipients.map(function (r) { return '<option value="' + esc(r.id) + '">' + esc(r.name) + "</option>"; }).join("");
+      if (!c.recipients.some(function (r) { return r.id === state.form.recip; })) state.form.recip = c.recipients.length === 1 ? c.recipients[0].id : "";
+      sel.value = state.form.recip || "";
+    }
+    renderEmail();
+  }
+  function renderHistory() {
+    var h = state.history, hc = $("#hcnt"); hc.hidden = !h.length; hc.textContent = h.length;
+    if (!h.length) { $("#hlist").innerHTML = '<div class="empty">ยังไม่มีคำขอซื้อ เมื่อส่งหรือบันทึกคำขอ รายการจะมาอยู่ที่นี่ และสั่งซ้ำได้ในคลิกเดียว</div>'; return; }
+    $("#hlist").innerHTML = h.map(function (r) {
+      return '<div class="hrow"><div><span class="no">' + esc(r.no) + '</span><span class="tag' + (r.sent ? " sent" : "") + '">' + (r.sent ? "ส่งแล้ว" : "บันทึกไว้") + '</span><div class="meta">' + thDate(r.created) + " · " + esc(r.requester || "ไม่ระบุผู้ขอซื้อ") + (r.dept ? " (" + esc(r.dept) + ")" : "") + " · " + r.lines.length + " รายการ" + (r.sent && r.owner ? " · ถึง " + esc(r.owner) : "") + "</div></div>" +
+        '<div class="hacts"><button type="button" class="btn alt sm" data-view="' + esc(r.no) + '">ดู</button><button type="button" class="btn ghost sm" data-reorder="' + esc(r.no) + '">สั่งซ้ำ</button><button type="button" class="btn ghost sm" data-del="' + esc(r.no) + '">ลบ</button></div></div>';
+    }).join("");
+  }
+  function renderTabs() {
+    document.body.dataset.view = state.view;
+    document.body.dataset.has = state.cart.length ? "1" : "0";
+    document.querySelectorAll(".tab").forEach(function (b) { b.setAttribute("aria-selected", String(b.dataset.tab === state.view)); });
+    $("#cnt").textContent = state.cart.length;
+    $("#bar-n").textContent = state.cart.length;
+    $("#bar").hidden = !state.cart.length;
+  }
+  function refresh() { renderCards(); renderSide(); renderSummary(); renderTabs(); save(); }
+  function setTab(t) { state.view = t; renderTabs(); window.scrollTo(0, 0); }
+
+  var openRec = null, lastFocus = null;
+  function openDoc(r) {
+    openRec = r; lastFocus = document.activeElement;
+    var rows = r.lines.map(function (l, i) { return "<tr><td>" + (i + 1) + "</td><td>" + esc(l.name) + (l.spec ? '<br><span style="color:var(--muted);font-size:.85em">' + esc(l.spec) + "</span>" : "") + '</td><td class="r num">' + l.qty + " " + esc(l.unit) + "</td></tr>"; }).join("");
+    $("#m-doc").innerHTML = '<div class="head"><h3>สรุปรายการสั่งซื้อ</h3><div style="text-align:right"><div class="num" style="font-weight:500">' + esc(r.no) + "</div><div>" + thDate(r.created) + "</div></div></div>" +
+      "<dl><dt>ผู้ขอซื้อ</dt><dd>" + esc(r.requester || "-") + (r.dept ? " (" + esc(r.dept) + ")" : "") + "</dd><dt>ผู้รับผิดชอบ</dt><dd>" + esc(r.owner || "-") + (r.email ? " &lt;" + esc(r.email) + "&gt;" : "") + (r.sent ? " (ส่งอีเมลแล้ว)" : "") + "</dd>" +
+      "<dt>ต้องการรับของ</dt><dd>" + (r.date ? thDate(r.date) : "-") + "</dd>" + (r.note ? "<dt>หมายเหตุ</dt><dd>" + esc(r.note) + "</dd>" : "") + "</dl>" +
+      '<div class="tbl"><table><thead><tr><th>#</th><th>รายการ</th><th class="r">จำนวน</th></tr></thead><tbody>' + rows + "</tbody></table></div>";
+    var a = $("#m-mail"), ok = EMAIL_RE.test(r.email || "");
+    a.href = ok ? mailHref(r.email, buildEmail(r)) : "#"; a.hidden = !ok;
+    $("#modal").hidden = false; $("#m-close").focus();
+  }
+  function closeDoc() { $("#modal").hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+
+  function setQty(k, q) { var l = findLine(k); if (!l) return; l.qty = Math.max(1, Math.min(99999, Math.floor(q) || 1)); refresh(); }
+  function problem(srv) {
+    var r = draft(), f = state.form;
+    if (!r.lines.length) return "เพิ่มสินค้าอย่างน้อย 1 รายการก่อน";
+    if (srv) {
+      if (!f.recip) return "เลือกผู้รับผิดชอบ";
+      if (state.cfg.needsCode && !(f.code || "")) return "ใส่รหัสใช้งาน";
+      if (!r.requester) return "กรอกชื่อผู้ขอซื้อ";
+      if ((f.reply || "").trim() && !EMAIL_RE.test(f.reply.trim())) return "อีเมลของคุณไม่ถูกต้อง";
+    } else if (!EMAIL_RE.test(r.email)) return "ใส่อีเมลผู้รับให้ถูกต้อง เช่น name@company.co.th";
+    if (r.date && r.date < isoDate(new Date())) return "วันที่รับของต้องไม่เป็นวันที่ผ่านมาแล้ว";
+    return "";
+  }
+  function finishRecord(rec) {
+    rec.created = new Date().toISOString(); rec.lines = JSON.parse(JSON.stringify(state.cart));
+    state.history.unshift(rec); state.cart = []; state.form.note = ""; $("#f-note").value = ""; $("#msg").textContent = "";
+    refresh(); renderHistory(); setTab("history");
+  }
+  function sendNow() {
+    if (state.sending) return;
+    var msg = $("#msg"), err = problem(true); msg.textContent = err; msg.className = "msg"; if (err) return;
+    var f = state.form, r = draft(), btn = $("#send");
+    state.sending = true; btn.disabled = true; btn.textContent = "กำลังส่ง…";
+    fetch("api/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({
+      code: f.code || "", recipientId: f.recip, requester: r.requester, dept: r.dept, replyTo: (f.reply || "").trim(), date: r.date, note: r.note,
+      lines: state.cart.map(function (l) { return { name: l.name, spec: l.spec, unit: l.unit, qty: l.qty }; }) }) })
+      .then(function (res) { return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok && j.ok, j: j }; }); })
+      .then(function (x) {
+        if (!x.ok) { msg.textContent = x.j.error || "ส่งไม่สำเร็จ ลองใหม่อีกครั้ง"; return; }
+        var rec = { no: x.j.no, requester: r.requester, dept: r.dept, owner: x.j.to || r.owner, date: r.date, note: r.note, sent: true };
+        finishRecord(rec); toast("ส่งอีเมลถึง " + (x.j.to || "ผู้รับผิดชอบ") + " แล้ว (" + x.j.no + ")");
+      })
+      .catch(function () { msg.textContent = "เชื่อมต่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่"; })
+      .then(function () { state.sending = false; btn.disabled = false; btn.textContent = "ส่งอีเมลถึงผู้รับผิดชอบ"; });
+  }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest("button"); if (!t) return;
+    var d = t.dataset;
+    if (d.tab) return setTab(d.tab);
+    if (d.cat) { state.cat = d.cat; renderChips(); return renderCards(); }
+    if (d.add) { var p = PRODUCTS.filter(function (x) { return x.id === d.add; })[0]; state.cart.push(lineFrom(p, 1)); refresh(); return toast("เพิ่ม " + p.name + " แล้ว"); }
+    if (d.inc) { var a = findLine(d.inc); return a && setQty(d.inc, a.qty + 1); }
+    if (d.dec) { var b = findLine(d.dec); if (!b) return; if (b.qty <= 1) { state.cart = state.cart.filter(function (x) { return x.key !== d.dec; }); return refresh(); } return setQty(d.dec, b.qty - 1); }
+    if (d.rm) { state.cart = state.cart.filter(function (x) { return x.key !== d.rm; }); return refresh(); }
+    if (d.view) return openDoc(state.history.filter(function (x) { return x.no === d.view; })[0]);
+    if (d.reorder) {
+      var r = state.history.filter(function (x) { return x.no === d.reorder; })[0];
+      r.lines.forEach(function (l) { var ex = findLine(l.key); if (ex) ex.qty += l.qty; else state.cart.push(JSON.parse(JSON.stringify(l))); });
+      refresh(); setTab("summary"); return toast("นำรายการจาก " + r.no + " มาใส่แล้ว");
+    }
+    if (d.del) {
+      if (t.dataset.arm) { state.history = state.history.filter(function (x) { return x.no !== d.del; }); save(); return renderHistory(); }
+      t.dataset.arm = "1"; t.textContent = "ยืนยันลบ"; t.style.color = "var(--bad)";
+      setTimeout(function () { if (t.isConnected) { delete t.dataset.arm; t.textContent = "ลบ"; t.style.color = ""; } }, 3000);
+      return;
+    }
+    if (t.id === "m-close") return closeDoc();
+    if (t.id === "m-copy" && openRec) { var m = buildEmail(openRec); return copyText("หัวข้อ: " + m.subject + "\n\n" + m.body, "คัดลอกข้อความแล้ว"); }
+    if (t.id === "send") return sendNow();
+    if (t.id === "copy-mail") { var r2 = draft(); if (!r2.lines.length) { $("#msg").textContent = "เพิ่มสินค้าอย่างน้อย 1 รายการก่อน"; return; } var m2 = buildEmail(r2); return copyText("หัวข้อ: " + m2.subject + "\n\n" + m2.body, "คัดลอกข้อความอีเมลแล้ว"); }
+    if (t.id === "save-new") {
+      var f = draft(); if (!f.lines.length) { $("#msg").textContent = "เพิ่มสินค้าอย่างน้อย 1 รายการก่อนบันทึก"; return; }
+      var no = prNo(state.seq + 1); state.seq += 1; toast("บันทึก " + no + " แล้ว");
+      return finishRecord({ no: no, requester: f.requester, dept: f.dept, owner: f.owner, email: serverMode() ? "" : f.email, date: f.date, note: f.note, sent: false });
+    }
+  });
+  document.addEventListener("change", function (e) { if (e.target.dataset && e.target.dataset.qty) setQty(e.target.dataset.qty, parseFloat(e.target.value)); });
+  $("#mail").addEventListener("click", function (e) {
+    var msg = $("#msg"), err = problem(false); msg.textContent = err;
+    if (err) { e.preventDefault(); return; }
+    toast("กำลังเปิดแอปอีเมล ถ้าไม่เปิดให้กดคัดลอกข้อความ");
+  });
+  $("#m-mail").addEventListener("click", function (e) { if (this.getAttribute("href") === "#") e.preventDefault(); });
+  $("#modal").addEventListener("click", function (e) { if (e.target === this) closeDoc(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#modal").hidden) closeDoc(); });
+  $("#q").addEventListener("input", function () { state.q = this.value; renderCards(); });
+  $("#po-form").addEventListener("submit", function (e) { e.preventDefault(); });
+  $("#custom").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("#c-name").value.trim(), unit = $("#c-unit").value.trim(), qty = Math.floor(parseFloat($("#c-qty").value));
+    if (!name || !unit || !(qty >= 1)) return toast("กรอกชื่อ หน่วย และจำนวนให้ครบ");
+    state.cart.push({ key: "c" + Date.now(), name: name, spec: "รายการเพิ่มเอง", unit: unit, icon: "box", qty: qty });
+    this.reset(); $("#c-qty").value = 1; refresh(); toast("เพิ่ม " + name + " แล้ว");
+  });
+
+  var fields = { "f-recip": "recip", "f-code": "code", "f-reply": "reply", "f-owner": "owner", "f-email": "email", "f-name": "name", "f-dept": "dept", "f-date": "date", "f-note": "note" };
+  Object.keys(fields).forEach(function (id) {
+    var el = $("#" + id);
+    var on = function () { state.form[fields[id]] = el.value; $("#msg").textContent = ""; save(); renderEmail(); };
+    el.addEventListener("input", on); el.addEventListener("change", on);
+  });
+
+  load();
+  Object.keys(fields).forEach(function (id) { $("#" + id).value = state.form[fields[id]] || ""; });
+  renderChips(); applyMode(); refresh(); renderHistory();
+
+  fetch("api/config", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+    if (j && j.configured && Array.isArray(j.recipients) && j.recipients.length) { state.cfg = j; applyMode(); }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "สั่งซื้ออุปกรณ์สำนักงาน",
+  "short_name": "สั่งซื้ออุปกรณ์",
+  "lang": "th",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F3F5F8",
+  "theme_color": "#2447A6",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

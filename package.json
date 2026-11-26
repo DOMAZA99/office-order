@@ -1,0 +1,10 @@
+{
+  "name": "office-order",
+  "version": "1.0.0",
+  "private": true,
+  "description": "เว็บแอปสั่งซื้ออุปกรณ์สำนักงาน ส่งอีเมลถึงผู้รับผิดชอบ",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "nodemailer": "^6.9.16"
+  }
+}
