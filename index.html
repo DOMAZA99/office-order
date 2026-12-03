@@ -86,7 +86,7 @@ label.l { display: grid; gap: 3px; font-size: .8rem; color: var(--muted); min-wi
 .cards { list-style: none; margin: 0; padding: 16px; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 .card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .card.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-.pic { background: var(--accent-soft); border-radius: 6px; display: grid; place-items: center; padding: 10px; margin-bottom: 8px; }
+.pic { background: var(--accent-soft); border-radius: 6px; display: grid; place-items: center; padding: 10px; margin-bottom: 8px; aspect-ratio: 4 / 3; }
 .pic .ic { width: 64px; height: 64px; }
 .cn { font-weight: 500; font-size: .92rem; line-height: 1.35; overflow-wrap: anywhere; }
 .cs { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere; }
@@ -101,6 +101,9 @@ label.l { display: grid; gap: 3px; font-size: .8rem; color: var(--muted); min-wi
 .line { padding: 10px 16px; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 4px 12px; align-items: center; }
 .line .th { background: var(--accent-soft); border-radius: 6px; display: grid; place-items: center; width: 44px; height: 44px; }
 .line .th .ic { width: 32px; height: 32px; }
+.pic.ph, .line .th.ph { background: #fff; padding: 0; overflow: hidden; border: 1px solid var(--line); }
+.pic .ph-img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.line .th .ph-img { width: 100%; height: 100%; object-fit: contain; }
 .line .nm { font-weight: 500; overflow-wrap: anywhere; line-height: 1.35; }
 .line .sp { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
 .line .qt { grid-column: 2; display: flex; align-items: center; flex-wrap: wrap; gap: 4px 0; }
@@ -293,6 +296,14 @@ body[data-view="shop"][data-has="1"] { padding-bottom: 96px; }
     envelope: '<rect class="i-f" x="6" y="12" width="36" height="24" rx="2"/><path class="i-s" d="M6 14l18 13 18-13"/>'
   };
   function icon(k) { return '<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">' + (I[k] || I.box) + "</svg>"; }
+  // รูปถ่ายสินค้า: ใส่ไฟล์ในโฟลเดอร์ images แล้วเพิ่มชื่อไฟล์ตามรหัสสินค้าที่นี่ เช่น p17: "images/p17.jpg"
+  // สินค้าที่ไม่มีในรายการนี้จะแสดงภาพวาดเส้นแบบเดิม
+  var PHOTOS = {};
+  function pic(cls, id, k) {
+    var src = PHOTOS[id];
+    if (!src) return '<div class="' + cls + '">' + icon(k) + "</div>";
+    return '<div class="' + cls + ' ph"><img class="ph-img" src="' + src + '" alt="" loading="lazy" decoding="async"></div>';
+  }
 
   var PRODUCTS = [
     ["p01","กระดาษ","กระดาษถ่ายเอกสาร A4 80 แกรม","Double A, 500 แผ่น","รีม","ream","paper เอสี่"],
@@ -402,12 +413,12 @@ body[data-view="shop"][data-has="1"] { padding-bottom: 96px; }
     if (!list.length) { $("#cards").innerHTML = '<li class="empty" style="grid-column:1/-1">ไม่พบสินค้าที่ค้นหา ลองคำอื่น หรือเพิ่มรายการเองด้านล่าง</li>'; return; }
     $("#cards").innerHTML = list.map(function (p) {
       var l = findLine(p.id);
-      return '<li class="card' + (l ? " on" : "") + '"><div class="pic">' + icon(p.icon) + '</div><div class="cn">' + esc(p.name) + '</div><div class="cs">' + esc(p.spec || p.cat) + "</div>" +
+      return '<li class="card' + (l ? " on" : "") + '">' + pic("pic", p.id, p.icon) + '<div class="cn">' + esc(p.name) + '</div><div class="cs">' + esc(p.spec || p.cat) + "</div>" +
         '<div class="ca">' + (l ? stepper(l) : '<button type="button" class="btn alt" data-add="' + p.id + '">เพิ่มในรายการ</button>') + "</div></li>";
     }).join("");
   }
   function lineHtml(l) {
-    return '<li class="line"><div class="th">' + icon(l.icon) + '</div><div><div class="nm">' + esc(l.name) + '</div><div class="sp">' + esc(l.spec || "") + "</div></div>" +
+    return '<li class="line">' + pic("th", l.key, l.icon) + '<div><div class="nm">' + esc(l.name) + '</div><div class="sp">' + esc(l.spec || "") + "</div></div>" +
       '<div class="qt">' + stepper(l) + '<button type="button" class="rm" data-rm="' + esc(l.key) + '">ลบ</button></div></li>';
   }
   function renderSide() {
